@@ -237,14 +237,14 @@ app.post("/api/admin/transfers", requireAdmin, async (req, res) => {
         sender_id_number, purpose_of_transfer, payout_option, receiver_address, receiver_phone,
         payout_location, test_question, test_answer, transfer_fee, total_amount, exchange_rate,
         receiver_amount, receiver_currency, status
-            ) VALUES (
+                 ) VALUES (
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'228287',
         $12,$13,$14,$15,$16,
         'Cash at agent location',$17,$18,
         'Pickup at any money exchange location',
         'Your pet name','Sweety',
         $19,$20,$21,$22,$23,$24
-      ) RETURNING id`,,
+      ) RETURNING id`,
       [
         mtcn, first, String(t.senderLastName || "").trim(), senderCountry, receiver, receiverCountry, receiverCountry, amount, currency,
         String(t.transactionDate || ""), String(t.transactionTime || ""),
