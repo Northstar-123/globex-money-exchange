@@ -244,7 +244,7 @@ app.post("/api/admin/transfers", requireAdmin, async (req, res) => {
         'Pickup at any money exchange location',
         'Your pet name','Sweety',
         $19,$20,$21,$22,$23,$24
-      ) RETURNING id`,
+     ) RETURNING id`,
       [
         mtcn, first, String(t.senderLastName || "").trim(), senderCountry, receiver, receiverCountry, receiverCountry, amount, currency,
         String(t.transactionDate || ""), String(t.transactionTime || ""),
