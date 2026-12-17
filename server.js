@@ -71,8 +71,10 @@ async function initializeDatabase() {
     mtcn TEXT UNIQUE NOT NULL,
     sender_first_name TEXT NOT NULL,
     sender_last_name TEXT,
+    sender_country TEXT NOT NULL DEFAULT '',
     receiver_name TEXT NOT NULL,
-    destination_country TEXT NOT NULL,
+    receiver_country TEXT NOT NULL DEFAULT '',
+    destination_country TEXT NOT NULL DEFAULT '',
     amount NUMERIC(14,2) NOT NULL,
     currency TEXT NOT NULL,
     transaction_date TEXT,
@@ -98,6 +100,12 @@ async function initializeDatabase() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`);
+  // Safe schema upgrades for databases created by earlier GlobeX versions.
+  await pool.query("ALTER TABLE transfers ADD COLUMN IF NOT EXISTS sender_country TEXT NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE transfers ADD COLUMN IF NOT EXISTS receiver_country TEXT NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE transfers ADD COLUMN IF NOT EXISTS destination_country TEXT NOT NULL DEFAULT ''");
+  await pool.query("UPDATE transfers SET receiver_country = destination_country WHERE receiver_country = '' AND destination_country <> ''");
+  await pool.query("UPDATE transfers SET destination_country = receiver_country WHERE destination_country = '' AND receiver_country <> ''");
   const email = process.env.ADMIN_EMAIL.toLowerCase().trim();
   const existing = await get("SELECT id FROM admins WHERE email = $1", [email]);
   if (!existing) {
@@ -133,7 +141,9 @@ function cleanTransfer(row) {
     mtcn: row.mtcn,
     senderFirstName: row.sender_first_name,
     receiverName: row.receiver_name,
-    destinationCountry: row.destination_country,
+    senderCountry: row.sender_country,
+    receiverCountry: row.receiver_country || row.destination_country,
+    destinationCountry: row.receiver_country || row.destination_country,
     amount: Number(row.amount),
     currency: row.currency,
     status: row.status,
@@ -150,7 +160,7 @@ app.post("/api/track", lookupLimiter, async (req, res) => {
       return res.status(404).json({ error: "We couldn’t find the transfer. Please check your details and try again." });
     }
     const row = await get(
-      `SELECT mtcn, sender_first_name, receiver_name, destination_country, amount, currency, status, created_at, updated_at
+      `SELECT mtcn, sender_first_name, sender_country, receiver_name, receiver_country, destination_country, amount, currency, status, created_at, updated_at
        FROM transfers WHERE mtcn = $1 AND lower(sender_first_name) = lower($2)`,
       [mtcn, firstName]
     );
@@ -203,14 +213,15 @@ app.post("/api/admin/transfers", requireAdmin, async (req, res) => {
     const mtcn = String(t.mtcn || "").trim().replace(/\s/g, "");
     const first = String(t.senderFirstName || "").trim();
     const receiver = String(t.receiverName || "").trim();
-    const country = String(t.destinationCountry || "").trim();
+    const senderCountry = String(t.senderCountry || "").trim();
+    const receiverCountry = String(t.receiverCountry || t.destinationCountry || "").trim();
     const currency = String(t.currency || "").trim().toUpperCase();
     const receiverCurrency = String(t.receiverCurrency || "").trim().toUpperCase();
     const amount = Number(t.amount);
     const fee = Number(t.transferFee || 0);
     const rate = Number(t.exchangeRate);
     const status = String(t.status || "Processing");
-    if (!/^[A-Za-z0-9-]{6,20}$/.test(mtcn) || !first || !receiver || !country ||
+    if (!/^[A-Za-z0-9-]{6,20}$/.test(mtcn) || !first || !receiver || !senderCountry || !receiverCountry ||
         !/^[A-Z]{3}$/.test(currency) || !/^[A-Z]{3}$/.test(receiverCurrency) ||
         !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(fee) || fee < 0 ||
         !Number.isFinite(rate) || rate <= 0 ||
@@ -221,18 +232,18 @@ app.post("/api/admin/transfers", requireAdmin, async (req, res) => {
     const receiverAmount = Number((amount * rate).toFixed(2));
     const saved = await run(
       `INSERT INTO transfers (
-        mtcn, sender_first_name, sender_last_name, receiver_name, destination_country, amount, currency,
+        mtcn, sender_first_name, sender_last_name, sender_country, receiver_name, receiver_country, destination_country, amount, currency,
         transaction_date, transaction_time, agent_id, sender_address, sender_phone, sender_id_type,
         sender_id_number, purpose_of_transfer, payout_option, receiver_address, receiver_phone,
         payout_location, test_question, test_answer, transfer_fee, total_amount, exchange_rate,
         receiver_amount, receiver_currency, status
       ) VALUES (
-        $1,$2,$3,$4,$5,$6,$7,$8,$9,'228287',$10,$11,$12,$13,$14,
-        'Cash at agent location',$15,$16,'Pickup at any money exchange location',
-        'Your pet name','Sweety',$17,$18,$19,$20,$21,$22
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'228287',$12,$13,$14,$15,$16,$17,
+        'Cash at agent location',$17,$18,'Pickup at any money exchange location',
+        'Your pet name','Sweety',$19,$20,$21,$22,$23,$24
       ) RETURNING id`,
       [
-        mtcn, first, String(t.senderLastName || "").trim(), receiver, country, amount, currency,
+        mtcn, first, String(t.senderLastName || "").trim(), senderCountry, receiver, receiverCountry, receiverCountry, amount, currency,
         String(t.transactionDate || ""), String(t.transactionTime || ""),
         String(t.senderAddress || ""), String(t.senderPhone || ""), String(t.senderIdType || ""),
         String(t.senderIdNumber || ""), String(t.purposeOfTransfer || ""),

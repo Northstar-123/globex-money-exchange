@@ -10,7 +10,7 @@ This version uses PostgreSQL for transfer records, administrator accounts, and s
 4. Run `npm install` and `npm start`.
 5. Open `http://localhost:3000` for customer tracking and `http://localhost:3000/admin` for the administrator portal.
 
-The server creates the required tables on first startup. The initial administrator account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` only if that email does not already exist. Changing those environment values later does not reset an existing account's password.
+The server creates the required tables on first startup and safely adds sender/receiver country columns to an existing GlobeX database. The admin form requires both Sender Country and Receiver Country, and the customer result displays both countries. The receiver country is also used as the destination country for older tracking views. The initial administrator account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` only if that email does not already exist. Changing those environment values later does not reset an existing account's password.
 
 ## Deploy on Render
 

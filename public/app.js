@@ -22,7 +22,7 @@ form.addEventListener("submit", async (event) => {
     result.append(title, status);
     const fields = [
       ["MTCN", t.mtcn], ["Sender", t.senderFirstName], ["Receiver", t.receiverName],
-      ["Destination", t.destinationCountry], ["Amount", `${Number(t.amount).toFixed(2)} ${t.currency}`],
+      ["Sender Country", t.senderCountry], ["Received Country", t.receiverCountry || t.destinationCountry], ["Amount", `${Number(t.amount).toFixed(2)} ${t.currency}`],
       ["Last updated", t.updatedAt]
     ];
     const grid = document.createElement("div"); grid.className = "details";

@@ -47,9 +47,9 @@ function showReceipt(t){
  <h1>Money Transfer Receipt</h1><p class="receipt-thanks">Thank you for using GlobeX.</p>
  <div class="receipt-mtcn"><div><small>MTCN (Money Transfer Control Number)</small><b>${val(t.mtcn)}</b></div><div><span>Transaction Date &amp; Time</span><b class="smallbold">${val(date)} &nbsp; ${val(time)}</b><span>Agent ID</span><b class="smallbold">228287</b></div></div>
  <div class="receipt-two">
- <section><h3>SENDER INFORMATION</h3>${pair("Sender Name",`${t.sender_first_name||""} ${t.sender_last_name||""}`.trim())}${pair("Address",t.sender_address)}${pair("Phone",t.sender_phone)}${pair("ID Type",t.sender_id_type)}${pair("ID Number",t.sender_id_number)}${pair("Purpose of Transfer",t.purpose_of_transfer)}${pair("Payout Option","Cash at agent location")}</section>
+ <section><h3>SENDER INFORMATION</h3>${pair("Sender Name",`${t.sender_first_name||""} ${t.sender_last_name||""}`.trim())}${pair("Address",t.sender_address)}${pair("Phone",t.sender_phone)}${pair("ID Type",t.sender_id_type)}${pair("ID Number",t.sender_id_number)}${pair("Purpose of Transfer",t.purpose_of_transfer)}${pair("Sender Country",t.sender_country)}${pair("Payout Option","Cash at agent location")}</section>
  <section><h3>TRANSFER DETAILS</h3>${pair("Amount Sent",send)}${pair("Transfer Fee",money(t.transfer_fee,t.currency))}${pair("Total",total,true)}${pair("Exchange Rate",`1 ${t.currency||"—"} = ${t.exchange_rate||"—"} ${t.receiver_currency||"—"}`)}${pair("Amount Receiver Will Get",get,true)}</section></div>
- <section class="receiver-section"><h3>RECEIVER INFORMATION</h3>${pair("Receiver Name",t.receiver_name)}${pair("Address",t.receiver_address)}${pair("Phone",t.receiver_phone)}${pair("Payout Location","Pickup at any money exchange location")}${pair("Test Question","Your pet name")}${pair("Answer","Sweety")}</section>
+ <section class="receiver-section"><h3>RECEIVER INFORMATION</h3>${pair("Receiver Name",t.receiver_name)}${pair("Receiver Country",t.receiver_country || t.destination_country)}${pair("Address",t.receiver_address)}${pair("Phone",t.receiver_phone)}${pair("Payout Location","Pickup at any money exchange location")}${pair("Test Question","Your pet name")}${pair("Answer","Sweety")}</section>
  <div class="receipt-footer"><strong>Thank you for choosing GlobeX.</strong><p>Please keep this sample receipt for your assignment records.</p><small>DEMONSTRATION DOCUMENT ONLY · NOT PROOF OF A REAL TRANSFER · NOT VALID FOR PAYMENT OR COLLECTION</small></div>`;
  function pair(label,value,bold=false){return `<div class="receipt-pair ${bold?"strong-pair":""}"><span>${escapeHtml(label)}:</span><b>${val(value)}</b></div>`;}
  $("#receiptCard").classList.remove("hidden");$("#receiptCard").scrollIntoView({behavior:"smooth",block:"start"});
@@ -59,7 +59,7 @@ async function loadTransfers(){
   const {transfers}=await api("/api/admin/transfers");cachedTransfers=transfers;const tbody=$("#transferRows");tbody.replaceChildren();
   transfers.forEach(t=>{
    const tr=document.createElement("tr");
-   [t.mtcn,`${t.sender_first_name} ${t.sender_last_name||""}`.trim(),t.receiver_name,t.destination_country,money(t.amount,t.currency)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+   [t.mtcn,`${t.sender_first_name} ${t.sender_last_name||""}`.trim(),t.receiver_name,t.receiver_country || t.destination_country,money(t.amount,t.currency)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
    const statusTd=document.createElement("td"),select=document.createElement("select");
    statuses.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;o.selected=s===t.status;select.append(o);});
    select.addEventListener("change",async()=>{try{await api(`/api/admin/transfers/${t.id}`,{method:"PATCH",body:JSON.stringify({status:select.value})});}catch(e){alert(e.message);loadTransfers();}});
