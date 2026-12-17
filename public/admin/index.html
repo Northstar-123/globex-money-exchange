@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GlobeX Admin</title><link rel="stylesheet" href="/admin/admin.css"></head>
+<body><header><a class="brand" href="/">Globe<span>X</span></a><span>ADMIN PORTAL</span></header>
+<main>
+<section id="loginView" class="card narrow"><p class="eyebrow">RESTRICTED ACCESS</p><h1>Admin sign in</h1><p class="muted">Sign in to manage GlobeX transfers.</p>
+<form id="loginForm"><label>Email address</label><input name="email" type="email" required autocomplete="username"><label>Password</label><input name="password" type="password" required autocomplete="current-password"><button class="primary">Sign in securely</button></form><p id="loginError" class="error"></p><a class="back" href="/">← Back to customer tracking</a></section>
+<section id="dashboardView" class="hidden">
+<div class="heading"><div><p class="eyebrow">GLOBEX OPERATIONS</p><h1>Transfer dashboard</h1><p class="muted">Create transfers and manage their status.</p></div><button id="logout" class="secondary">Sign out</button></div>
+<section class="card"><h2>Create transfer & receipt</h2><p class="muted">Enter the transfer information. GlobeX preset fields are filled automatically.</p>
+<form id="addForm" class="form-grid">
+<div><label>MTCN</label><input name="mtcn" required minlength="6" maxlength="20"></div>
+<div><label>Transaction date</label><input name="transactionDate" type="date" required></div>
+<div><label>Transaction time</label><input name="transactionTime" type="time" required></div>
+<div><label>Agent ID</label><input value="228287" disabled></div>
+<div><label>Sender name (first name)</label><input name="senderFirstName" required></div>
+<div><label>Sender last name</label><input name="senderLastName"></div>
+<div><label>Sender address</label><input name="senderAddress"></div>
+<div><label>Sender phone</label><input name="senderPhone"></div>
+<div><label>ID type</label><input name="senderIdType" placeholder="Passport / National ID"></div>
+<div><label>ID number</label><input name="senderIdNumber"></div>
+<div><label>Purpose of transfer</label><input name="purposeOfTransfer"></div>
+<div><label>Payout option</label><input value="Cash at agent location" disabled></div>
+<div><label>Receiver name</label><input name="receiverName" required></div>
+<div><label>Receiver address</label><input name="receiverAddress"></div>
+<div><label>Receiver phone</label><input name="receiverPhone"></div>
+<div><label>Payout location</label><input value="Pickup at any money exchange location" disabled></div>
+<div><label>Test question</label><input value="Your pet name" disabled></div>
+<div><label>Answer</label><input value="Sweety" disabled></div>
+<div><label>Amount sent</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+<div><label>Sending currency (3 letters)</label><input name="currency" maxlength="3" placeholder="GBP" required></div>
+<div><label>Transfer fee</label><input name="transferFee" type="number" min="0" step="0.01" value="0" required></div>
+<div><label>Total (amount + fee)</label><input id="totalPreview" disabled placeholder="Calculated automatically"></div>
+<div><label>Exchange rate</label><input name="exchangeRate" type="number" min="0.000001" step="0.000001" required></div>
+<div><label>Receiver currency (3 letters)</label><input name="receiverCurrency" maxlength="3" placeholder="USD" required></div>
+<div><label>Amount receiver will get</label><input id="receiverPreview" disabled placeholder="Calculated automatically"></div>
+<div><label>Initial transfer status</label><select name="status"><option>Processing</option><option>Pending</option><option>On hold</option><option>Available for pickup</option><option>Paid</option><option>Cancelled</option></select></div>
+<button class="primary">Save transfer</button>
+</form><p id="formMessage" aria-live="polite"></p></section>
+<section class="card"><div class="table-head"><h2>All transfers</h2><button id="refresh" class="secondary">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>MTCN</th><th>Sender</th><th>Receiver</th><th>Destination</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="transferRows"></tbody></table></div><p id="tableMessage" class="muted"></p></section>
+<section id="receiptCard" class="card receipt-card hidden">
+  <div class="receipt-actions"><div><h2>Transfer receipt preview</h2><p class="muted">GlobeX sample receipt for assignment demonstration.</p></div><div><button id="printReceipt" class="primary">Print / Save PDF</button> <button id="closeReceipt" class="secondary">Close</button></div></div>
+  <article id="receipt" class="receipt-paper"></article>
+</section>
+</section></main><script src="/admin/admin.js" defer></script></body></html>
